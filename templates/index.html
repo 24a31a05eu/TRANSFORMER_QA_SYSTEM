@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QueryNova</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--cy:#38bdf8;--pu:#a855f7;--em:#10b981;--tx:#e5e7eb;--mut:#8b95a7;--bd:rgba(255,255,255,.09)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:400 .95rem/1.6 'Plus Jakarta Sans',sans-serif;color:var(--tx);background:radial-gradient(900px 500px at 80% -10%,rgba(168,85,247,.14),transparent),#06080f}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 60px}
+.top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:8px 0 20px}.sub{color:var(--mut);margin:4px 0 0}
+.top svg{width:56px;height:56px;filter:drop-shadow(0 0 10px rgba(56,189,248,.5))}.top h1{font-size:2.3rem;margin:0;font-weight:800;background:linear-gradient(90deg,var(--cy),var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tabs{display:flex;justify-content:center;gap:4px;border-bottom:1px solid var(--bd);margin-bottom:22px;flex-wrap:wrap}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:10px 16px;cursor:pointer;font:600 .95rem 'Plus Jakarta Sans',sans-serif}
+.tab.on{color:var(--tx);border-color:var(--cy)}
+.pane{display:none}.pane.on{display:block;animation:fade .35s}
+.card{background:rgba(16,20,32,.7);border:1px solid var(--bd);border-radius:14px;padding:20px;margin-bottom:18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+h2{font-size:1.1rem;margin:0 0 12px}
+textarea,input[type=text]{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--bd);border-radius:10px;color:var(--tx);padding:12px;font:inherit}
+textarea{min-height:140px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--cy)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button{font:600 .9rem 'Plus Jakarta Sans',sans-serif;color:var(--tx);background:rgba(255,255,255,.05);border:1px solid var(--bd);padding:8px 14px;border-radius:9px;cursor:pointer;transition:.2s}
+button:hover{border-color:var(--cy);transform:translateY(-2px)}
+button:focus-visible{outline:2px solid var(--cy)}
+.go{background:linear-gradient(90deg,var(--cy),var(--pu));color:#06101c;border:0;padding:11px 26px}
+button:disabled{opacity:.5;cursor:wait;transform:none}
+#mic.rec{border-color:#ef4444;animation:rec 1s infinite}
+#drop{border:1.5px dashed var(--bd);border-radius:10px;padding:14px;text-align:center;color:var(--mut);cursor:pointer}
+#drop.over{border-color:var(--cy);background:rgba(56,189,248,.07)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border-radius:99px;font-weight:400;text-align:left}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.m{border:1px solid var(--bd);border-radius:14px;padding:16px;background:rgba(0,0,0,.28)}
+.m.best{border:2px solid transparent;background:linear-gradient(#0b0f1a,#0b0f1a) padding-box,linear-gradient(120deg,var(--em),var(--cy),var(--pu),var(--em)) border-box;background-size:auto,300% 300%;animation:flow 5s linear infinite}
+.m h3{margin:0 0 6px;font-size:1.05rem}
+.win{display:inline-block;font-size:.75rem;color:var(--em);border:1px solid var(--em);border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.ans{min-height:48px;font-weight:600;margin:6px 0}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--mut)}
+.bar{height:7px;background:rgba(255,255,255,.1);border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--em));transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.tb{display:inline-block;font-size:.78rem;border-radius:99px;padding:3px 10px;border:1px solid}
+.tb.high{color:#34d399;border-color:#34d399}.tb.mid{color:#fbbf24;border-color:#fbbf24}.tb.low{color:#f87171;border-color:#f87171}
+#ctx{white-space:pre-wrap;max-height:280px;overflow:auto;background:rgba(0,0,0,.35);border-radius:10px;padding:14px}
+mark{background:rgba(16,185,129,.3);color:#d1fae5;padding:2px 4px;border-radius:5px;box-shadow:0 0 14px var(--em)}
+.sk{height:110px;border-radius:14px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.12),rgba(255,255,255,.04));background-size:200% 100%;animation:shim 1.2s infinite}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--bd)}th{color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.hist{border-bottom:1px solid var(--bd);padding:12px 0}
+.hide{display:none!important}
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast{background:#111827;border:1px solid var(--bd);border-left:3px solid var(--cy);padding:10px 16px;border-radius:10px;animation:fade .3s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.err{border-left-color:#f87171}.toast.ok{border-left-color:var(--em)}
+canvas{max-height:340px}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes shim{to{background-position:-200% 0}}
+@keyframes flow{to{background-position:0 0,300% 0}}
+@keyframes rec{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 9px rgba(239,68,68,0)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#38bdf8" stroke-width="3" opacity=".7"><path d="M20 25L50 12L80 30M20 25L32 62M50 12L32 62M50 12L70 66M80 30L70 66M32 62L50 88M70 66L50 88"/></g><g fill="#06080f" stroke-width="6"><circle cx="20" cy="25" r="9" stroke="#38bdf8"/><circle cx="50" cy="12" r="9" stroke="#a855f7"/><circle cx="80" cy="30" r="9" stroke="#38bdf8"/><circle cx="32" cy="62" r="9" stroke="#10b981"/><circle cx="70" cy="66" r="9" stroke="#a855f7"/><circle cx="50" cy="88" r="9" stroke="#10b981"/></g></svg>
+<div><h1>QueryNova</h1><p class="sub">Explainable Multi-Transformer Question Answering &amp; Hallucination Guard</p></div>
+</div>
+
+<div class="tabs" role="tablist">
+<button class="tab on" data-t="qa">Live QA &amp; Model Arena</button>
+<button class="tab" data-t="bench">Benchmarks &amp; Research</button>
+<button class="tab" data-t="hist">Session History &amp; Audit</button>
+</div>
+
+<div id="qa" class="pane on">
+<form id="qaForm" autocomplete="off">
+<div class="card">
+<h2>📄 Document</h2>
+<div class="row"><button type="button" id="sample">Load sample</button><button type="button" id="suggest">✨ Suggest Smart Questions</button></div>
+<textarea id="context" placeholder="Paste text, or upload a PDF, TXT or DOCX file below."></textarea>
+<div id="drop" tabindex="0">Drag and drop a .pdf, .txt or .docx file, or click to browse<div id="fname" class="mono"></div></div>
+<input type="file" id="file" accept=".pdf,.txt,.docx" class="hide">
+<div id="sugg" class="chips row"></div>
+</div>
+<div class="card">
+<h2>🎤 Question</h2>
+<div class="row"><input type="text" id="question" placeholder="Type or speak your question" style="flex:1;min-width:220px"><button type="button" id="mic" aria-label="Voice input">🎤</button></div>
+<div class="row"><button type="submit" class="go" id="run">⚡ Compare Models</button></div>
+</div>
+</form>
+<div id="loading" class="card hide"><h2>Running 3 models…</h2><div class="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
+<div id="out" class="hide">
+<div class="card"><h2>📊 Model Arena</h2><div class="grid" id="cards"></div>
+<div class="row"><button type="button" id="copy">📋 Copy best answer</button></div></div>
+<div class="card"><h2>🎯 Evidence (DeBERTa-v3)</h2><div id="ctx"></div></div>
+</div>
+</div>
+
+<div id="bench" class="pane">
+<div class="card"><h2>📈 Accuracy and speed</h2><canvas id="bar"></canvas></div>
+<div class="card"><h2>🕸️ Radar</h2><canvas id="radar"></canvas></div>
+<div class="card"><h2>🏗️ Architecture comparison</h2><div class="scroll"><table id="arch"></table></div>
+<p class="mono">F1 and EM come from Hugging Face model cards (DistilBERT: SQuAD v1.1). Speed index is a rough relative CPU estimate, 100 = fastest.</p></div>
+<div class="card"><h2>⏱️ Live session averages</h2><div class="scroll"><table id="sess"><tr><td class="mono">Ask a question to see live averages.</td></tr></table></div></div>
+</div>
+
+<div id="hist" class="pane">
+<div class="card"><h2>🗂️ Audit log</h2><div class="row"><button type="button" id="dl">📥 Download Full Audit Report (.txt)</button></div><div id="log"><span class="mono">No questions asked yet.</span></div></div>
+</div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const COLORS={'DeBERTa-v3':'#10b981','RoBERTa-Base':'#38bdf8','DistilBERT':'#a855f7'};
+const SAMPLE={c:"Transformers are a neural network architecture introduced in 2017 in the paper 'Attention Is All You Need'. They rely on self-attention to weigh the importance of each word in a sentence. BERT, released by Google in 2018, is pre-trained on masked language modeling. DeBERTa, developed by Microsoft, improves on BERT with disentangled attention, which encodes content and position separately. DistilBERT is a smaller model created through knowledge distillation and is 40 percent smaller than BERT while retaining 97 percent of its language understanding.",q:"Which company developed DeBERTa?"};
+let last=null,hist=[],bench=null,charts={};
+
+function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'');t.textContent=msg;$('toasts').append(t);setTimeout(()=>t.remove(),type==='err'?8000:3200)}
+async function api(url,opts){
+  const o=Object.assign({method:'POST'},opts);o.headers=Object.assign({'X-Requested-With':'fetch'},o.headers||{});
+  let r,rawText;
+  try{r=await fetch(url,o);rawText=await r.text()}catch(e){throw new Error('Cannot reach server: '+e.message)}
+  let d;
+  try{d=JSON.parse(rawText)}catch(e){throw new Error('HTTP '+r.status+': '+rawText.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,300))}
+  if(!r.ok||d.error)throw new Error(d.error||'Request failed (HTTP '+r.status+')');
+  return d}
+const post=(u,b)=>api(u,{headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab,.pane').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.t).classList.add('on');if(b.dataset.t==='bench')drawBench()});
+
+$('sample').onclick=()=>{$('context').value=SAMPLE.c;$('question').value=SAMPLE.q;toast('Sample loaded')};
+
+const drop=$('drop');
+async function upload(f){
+  if(!f)return;
+  if(!/\.(pdf|txt|docx)$/i.test(f.name)){toast('Unsupported file type','err');return}
+  const fd=new FormData();fd.append('file',f);$('fname').textContent='Reading '+f.name+'…';
+  try{const d=await api('/extract_file',{body:fd});$('context').value=d.text;
+    $('fname').textContent='✅ '+d.name+' ('+d.chars.toLocaleString()+' characters)';toast('✅ '+d.name+' extracted successfully','ok')}
+  catch(e){$('fname').textContent='';toast(e.message,'err')}}
+drop.onclick=()=>$('file').click();
+drop.onkeydown=e=>{if(e.key==='Enter')$('file').click()};
+$('file').onchange=e=>{upload(e.target.files[0]);e.target.value=''};
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>upload(e.dataTransfer.files[0]));
+
+$('suggest').onclick=async()=>{
+  $('suggest').disabled=true;
+  try{const d=await post('/generate_questions',{context:$('context').value});
+    $('sugg').textContent='';
+    d.questions.forEach((q,i)=>{const c=mk('button','chip',(i===d.questions.length-1?'🧩 ':'💡 ')+q);c.type='button';c.onclick=()=>{$('question').value=q;toast('Question selected')};$('sugg').append(c)});
+    toast('✨ Questions ready','ok')}
+  catch(e){toast(e.message,'err')}
+  finally{$('suggest').disabled=false}};
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+$('mic').onclick=()=>{
+  if(!SR){toast('Voice input needs Chrome or Edge','err');return}
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang='en-US';rec.interimResults=false;
+  rec.onstart=()=>$('mic').classList.add('rec');
+  rec.onresult=e=>{$('question').value=e.results[0][0].transcript};
+  rec.onerror=e=>toast('Voice error: '+e.error,'err');
+  rec.onend=()=>{$('mic').classList.remove('rec');rec=null};
+  rec.start()};
+
+$('qaForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const question=$('question').value,context=$('context').value;
+  $('run').disabled=true;$('loading').classList.remove('hide');$('out').classList.add('hide');
+  try{
+    const d=await post('/ask',{question,context});
+    last=d;render(d);
+    hist.push({time:new Date().toLocaleString(),question,best:d.results[d.best],all:d.results});
+    renderLog();renderSession(d.session);
+  }catch(e){toast(e.message,'err')}
+  finally{$('run').disabled=false;$('loading').classList.add('hide')}});
+
+function render(d){
+  const cards=$('cards');cards.textContent='';
+  Object.entries(d.results).forEach(([n,r])=>{
+    const c=mk('div','m'+(n===d.best?' best':''));
+    if(n===d.best)c.append(mk('div','win','🏆 Finalized Best Model'));
+    c.append(mk('h3',null,n),mk('div','ans',r.answer),mk('span','tb '+r.level,r.label));
+    const bar=mk('div','bar'),i=mk('i');bar.append(i);
+    c.append(bar,mk('div','mono','Confidence '+r.confidence.toFixed(2)+'%  |  Latency '+r.time.toFixed(3)+' s'));
+    cards.append(c);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.width=Math.min(100,r.confidence)+'%'}))});
+  const b=d.results[d.best],el=$('ctx');el.textContent='';
+  if(b.found&&b.start!=null){el.append(d.context.slice(0,b.start));const m=mk('mark',null,d.context.slice(b.start,b.end));el.append(m,d.context.slice(b.end));m.scrollIntoView({block:'nearest'})}
+  else el.append(d.context);
+  $('out').classList.remove('hide')}
+
+$('copy').onclick=async()=>{
+  if(!last)return;
+  try{await navigator.clipboard.writeText(last.results[last.best].answer);toast('📋 Answer copied','ok')}
+  catch(e){toast('Copy failed','err')}};
+
+function renderLog(){
+  const log=$('log');log.textContent='';
+  hist.slice().reverse().forEach(h=>{
+    const x=mk('div','hist');
+    x.append(mk('div','mono',h.time),mk('div',null,'Q: '+h.question),mk('div',null,'A ('+'DeBERTa-v3'+'): '+h.best.answer),mk('span','tb '+h.best.level,h.best.label));
+    log.append(x)})}
+
+function renderSession(s){
+  const t=$('sess');t.textContent='';
+  const hr=mk('tr');['Model','Questions','Avg latency (s)','Avg confidence (%)'].forEach(h=>hr.append(mk('th',null,h)));t.append(hr);
+  Object.entries(s).forEach(([n,v])=>{const r=mk('tr');[n,v.questions,v.avg_latency,v.avg_confidence].forEach(x=>r.append(mk('td',null,String(x))));t.append(r)})}
+
+$('dl').onclick=()=>{
+  if(!hist.length){toast('Nothing to export yet','err');return}
+  let t='QueryNova Audit Report\nGenerated: '+new Date().toLocaleString()+'\n\n';
+  hist.forEach((h,i)=>{
+    t+='#'+(i+1)+'  '+h.time+'\nQuestion: '+h.question+'\n';
+    Object.entries(h.all).forEach(([n,r])=>{t+='  '+n+': '+r.answer+' | '+r.confidence.toFixed(2)+'% | '+r.time.toFixed(3)+' s | '+r.label+'\n'});t+='\n'});
+  const a=mk('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='querynova_audit_report.txt';a.click();URL.revokeObjectURL(a.href);
+  toast('📥 Report downloaded','ok')};
+
+async function drawBench(){
+  try{
+    if(!bench)bench=(await api('/metrics',{method:'GET'})).bench;
+    const names=Object.keys(bench);
+    const tick={ticks:{color:'#8b95a7'},grid:{color:'rgba(255,255,255,.07)'}};
+    const leg={labels:{color:'#e5e7eb'}};
+    Object.values(charts).forEach(c=>c.destroy());
+    charts.bar=new Chart($('bar'),{type:'bar',data:{labels:['F1-Score','Exact Match','Speed index'],
+      datasets:names.map(n=>({label:n,backgroundColor:COLORS[n],borderRadius:6,data:[bench[n].f1,bench[n].em,bench[n].speed]}))},
+      options:{responsive:true,scales:{y:Object.assign({beginAtZero:true,max:100},tick),x:tick},plugins:{legend:leg}}});
+    charts.radar=new Chart($('radar'),{type:'radar',data:{labels:['F1-Score','Exact Match','Speed index'],
+      datasets:names.map(n=>({label:n,borderColor:COLORS[n],backgroundColor:COLORS[n]+'33',data:[bench[n].f1,bench[n].em,bench[n].speed]}))},
+      options:{responsive:true,scales:{r:{min:0,max:100,angleLines:{color:'rgba(255,255,255,.1)'},grid:{color:'rgba(255,255,255,.1)'},pointLabels:{color:'#e5e7eb'},ticks:{display:false}}},plugins:{legend:leg}}});
+    const t=$('arch');t.textContent='';
+    const hr=mk('tr');['Model','Parameters','Attention mechanism','F1','EM','Dataset'].forEach(h=>hr.append(mk('th',null,h)));t.append(hr);
+    names.forEach(n=>{const b=bench[n],r=mk('tr');[n+(n==='DeBERTa-v3'?' 🏆':''),b.params,b.attention,b.f1,b.em,b.dataset].forEach(x=>r.append(mk('td',null,String(x))));t.append(r)});
+  }catch(e){toast(e.message,'err')}}
+</script>
+</body>
+</html>
